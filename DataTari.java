@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.List;
 import java.text.NumberFormat;
-
+import java.util.Locale;
 
 class RiwayatHarian implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -63,7 +63,6 @@ class RiwayatHarian implements Serializable {
     }
 }
 
-
 class Peserta implements Serializable {
     private static final long serialVersionUID = 1L;
     private String id;
@@ -114,7 +113,6 @@ class Peserta implements Serializable {
     }
 }
 
-
 class Mentor implements Serializable {
     private static final long serialVersionUID = 1L;
     private String id;
@@ -149,7 +147,6 @@ class Mentor implements Serializable {
         return new Object[]{id, nama, nim, fakultas, prodi, tingkat};
     }
 }
-
 
 class Konsumsi implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -195,7 +192,6 @@ class Konsumsi implements Serializable {
     }
 }
 
-
 class Properti implements Serializable {
     private static final long serialVersionUID = 1L;
     private String id;
@@ -233,7 +229,6 @@ class Properti implements Serializable {
     }
 }
 
-
 public class DataTari extends JFrame {
     private List<Peserta> dataPeserta = new ArrayList<>();
     private List<Mentor> dataMentor = new ArrayList<>();
@@ -248,7 +243,6 @@ public class DataTari extends JFrame {
     
     private Map<String, String[]> fakultasProdiMap = new LinkedHashMap<>();
     
-   
     private DefaultTableModel pesertaTableModel, mentorTableModel, konsumsiTableModel, propertiTableModel;
     private JTable pesertaTable, mentorTable, konsumsiTable, propertiTable;
     
@@ -271,7 +265,7 @@ public class DataTari extends JFrame {
         loadData();
         checkDayReset();
         
-        setTitle("Aplikasi Manajemen Pelatihan");
+        setTitle("Aplikasi Manajemen Pelatihan Tari");
         setSize(1200, 700);
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -282,7 +276,6 @@ public class DataTari extends JFrame {
                 confirmExit();
             }
         });
-        
         
         JMenuBar menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
@@ -311,7 +304,7 @@ public class DataTari extends JFrame {
         aboutItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 JOptionPane.showMessageDialog(DataTari.this,
-                    "Aplikasi Manajemen Pelatihan\nVersi 2.0\n© 2024",
+                    "Aplikasi Manajemen Pelatihan Tari\nVersi 2.0\n© 2024",
                     "Tentang Aplikasi", JOptionPane.INFORMATION_MESSAGE);
             }
         });
@@ -334,21 +327,14 @@ public class DataTari extends JFrame {
     private void checkDayReset() {
         LocalDate today = LocalDate.now();
         
-        
         if (lastSaveDate == null) {
             lastSaveDate = today;
             return;
         }
         
-        
         if (!today.equals(lastSaveDate)) {
-            
             saveDailyHistory();
-            
-           
             resetDayDataAuto();
-            
-            
             lastSaveDate = today;
             saveData();
             
@@ -409,10 +395,8 @@ public class DataTari extends JFrame {
         }
     }
     
-   
     @SuppressWarnings("unchecked")
     private void loadData() {
-        
         File file = new File(DATA_FILE);
         if (file.exists()) {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(DATA_FILE))) {
@@ -433,7 +417,6 @@ public class DataTari extends JFrame {
             }
         }
         
-        
         File riwayatFile = new File(RIWAYAT_FILE);
         if (riwayatFile.exists()) {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(RIWAYAT_FILE))) {
@@ -446,19 +429,17 @@ public class DataTari extends JFrame {
     }
     
     private void saveData() {
-       
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
             oos.writeObject(dataPeserta);
             oos.writeObject(dataMentor);
             oos.writeObject(dataKonsumsi);
             oos.writeObject(dataProperti);
-            oos.writeObject(LocalDate.now()); 
+            oos.writeObject(LocalDate.now());
             System.out.println("Data berhasil disimpan!");
         } catch (Exception e) {
             System.out.println("Error saat menyimpan data: " + e.getMessage());
         }
         
-       
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(RIWAYAT_FILE))) {
             oos.writeObject(dataRiwayat);
             System.out.println("Riwayat berhasil disimpan!");
@@ -467,126 +448,161 @@ public class DataTari extends JFrame {
         }
     }
     
-    
     private JPanel createPesertaPanel() {
-    JPanel panel = new JPanel(new BorderLayout(10, 10));
-    panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-    
-    // Form panel
-    JPanel formPanel = new JPanel(new GridLayout(9, 2, 5, 5));
-    
-    JTextField txtNama = new JTextField();
-    JTextField txtNim = new JTextField();
-    JComboBox<String> cmbFakultas = new JComboBox<>(fakultasProdiMap.keySet().toArray(new String[0]));
-    JComboBox<String> cmbProdi = new JComboBox<>();
-    JComboBox<String> cmbTingkat = new JComboBox<>(new String[]{"1", "2", "3", "4"});
-    JComboBox<String> cmbFormat = new JComboBox<>(new String[]{"Mahasiswa"});
-    JTextField txtTanggal = new JTextField(LocalDate.now().toString());
-    
-    cmbFakultas.addActionListener(new ActionListener() {
-        public void actionPerformed(ActionEvent e) {
-            String selectedFakultas = (String) cmbFakultas.getSelectedItem();
-            cmbProdi.removeAllItems();
-            if (selectedFakultas != null) {
-                String[] prodis = fakultasProdiMap.get(selectedFakultas);
-                for (String prodi : prodis) {
-                    cmbProdi.addItem(prodi);
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        
+        JPanel formPanel = new JPanel(new GridLayout(9, 2, 5, 5));
+        
+        JTextField txtNama = new JTextField();
+        JTextField txtNim = new JTextField();
+        JComboBox<String> cmbFakultas = new JComboBox<>(fakultasProdiMap.keySet().toArray(new String[0]));
+        JComboBox<String> cmbProdi = new JComboBox<>();
+        JComboBox<String> cmbTingkat = new JComboBox<>(new String[]{"1", "2", "3", "4"});
+        JComboBox<String> cmbFormat = new JComboBox<>(new String[]{"Mahasiswa"});
+        JTextField txtTanggal = new JTextField(LocalDate.now().toString());
+        
+        cmbFakultas.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String selectedFakultas = (String) cmbFakultas.getSelectedItem();
+                cmbProdi.removeAllItems();
+                if (selectedFakultas != null) {
+                    String[] prodis = fakultasProdiMap.get(selectedFakultas);
+                    for (String prodi : prodis) {
+                        cmbProdi.addItem(prodi);
+                    }
                 }
             }
+        });
+        
+        if (cmbFakultas.getItemCount() > 0) {
+            String firstFakultas = cmbFakultas.getItemAt(0);
+            for (String prodi : fakultasProdiMap.get(firstFakultas)) {
+                cmbProdi.addItem(prodi);
+            }
         }
-    });
-    
-    // Inisialisasi Prodi untuk fakultas pertama
-    if (cmbFakultas.getItemCount() > 0) {
-        String firstFakultas = cmbFakultas.getItemAt(0);
-        for (String prodi : fakultasProdiMap.get(firstFakultas)) {
-            cmbProdi.addItem(prodi);
-        }
+        
+        formPanel.add(new JLabel("Nama:"));
+        formPanel.add(txtNama);
+        formPanel.add(new JLabel("NIM:"));
+        formPanel.add(txtNim);
+        formPanel.add(new JLabel("Fakultas:"));
+        formPanel.add(cmbFakultas);
+        formPanel.add(new JLabel("Program Studi:"));
+        formPanel.add(cmbProdi);
+        formPanel.add(new JLabel("Tingkat:"));
+        formPanel.add(cmbTingkat);
+        formPanel.add(new JLabel("Format Peserta:"));
+        formPanel.add(cmbFormat);
+        formPanel.add(new JLabel("Tanggal Hadir (yyyy-mm-dd):"));
+        formPanel.add(txtTanggal);
+        
+        JButton btnTambah = new JButton("➕ Tambah");
+        JButton btnEdit = new JButton("✏️ Edit");
+        JButton btnHapus = new JButton("🗑️ Hapus");
+        
+        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5));
+        buttonFormPanel.add(btnTambah);
+        buttonFormPanel.add(btnEdit);
+        buttonFormPanel.add(btnHapus);
+        
+        formPanel.add(new JLabel());
+        formPanel.add(buttonFormPanel);
+        
+        String[] columns = {"ID", "Nama", "NIM", "Fakultas", "Prodi", "Tingkat", "Format", "Tanggal", "Status"};
+        pesertaTableModel = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        pesertaTable = new JTable(pesertaTableModel);
+        JScrollPane scrollPane = new JScrollPane(pesertaTable);
+        
+        refreshPesertaTable();
+        
+        panel.add(formPanel, BorderLayout.NORTH);
+        panel.add(scrollPane, BorderLayout.CENTER);
+        
+        btnTambah.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (txtNama.getText().trim().isEmpty() || txtNim.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(DataTari.this, "Mohon lengkapi Nama dan NIM!");
+                    return;
+                }
+                
+                try {
+                    String id = "P" + String.format("%03d", dataPeserta.size() + 1);
+                    LocalDate tanggal = LocalDate.parse(txtTanggal.getText());
+                    Peserta peserta = new Peserta(id, txtNama.getText().trim(), txtNim.getText().trim(),
+                                                 (String) cmbFakultas.getSelectedItem(),
+                                                 (String) cmbProdi.getSelectedItem(),
+                                                 (String) cmbTingkat.getSelectedItem(),
+                                                 (String) cmbFormat.getSelectedItem(),
+                                                 tanggal);
+                    dataPeserta.add(peserta);
+                    refreshPesertaTable();
+                    
+                    txtNama.setText("");
+                    txtNim.setText("");
+                    txtTanggal.setText(LocalDate.now().toString());
+                    
+                    saveData();
+                    JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil ditambahkan!");
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(DataTari.this, 
+                        "Error: " + ex.getMessage() + "\nPastikan tanggal format yyyy-mm-dd");
+                }
+            }
+        });
+        
+        btnEdit.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = pesertaTable.getSelectedRow();
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(DataTari.this, "Pilih peserta terlebih dahulu!");
+                    return;
+                }
+                
+                String id = (String) pesertaTableModel.getValueAt(selectedRow, 0);
+                final Peserta[] pesertaToEdit = new Peserta[1];
+                
+                for (Peserta p : dataPeserta) {
+                    if (p.getId().equals(id)) {
+                        pesertaToEdit[0] = p;
+                        break;
+                    }
+                }
+                
+                if (pesertaToEdit[0] != null) {
+                    showEditPesertaDialog(pesertaToEdit[0], selectedRow);
+                }
+            }
+        });
+        
+        btnHapus.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = pesertaTable.getSelectedRow();
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(DataTari.this, "Pilih peserta terlebih dahulu!");
+                    return;
+                }
+                
+                int confirm = JOptionPane.showConfirmDialog(DataTari.this,
+                    "Apakah Anda yakin ingin menghapus peserta ini?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
+                
+                if (confirm == JOptionPane.YES_OPTION) {
+                    String id = (String) pesertaTableModel.getValueAt(selectedRow, 0);
+                    dataPeserta.removeIf(p -> p.getId().equals(id));
+                    refreshPesertaTable();
+                    saveData();
+                    JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil dihapus!");
+                }
+            }
+        });
+        
+        return panel;
     }
-    
-    formPanel.add(new JLabel("Nama:"));
-    formPanel.add(txtNama);
-    formPanel.add(new JLabel("NIM:"));
-    formPanel.add(txtNim);
-    formPanel.add(new JLabel("Fakultas:"));
-    formPanel.add(cmbFakultas);
-    formPanel.add(new JLabel("Program Studi:"));
-    formPanel.add(cmbProdi);
-    formPanel.add(new JLabel("Tingkat:"));
-    formPanel.add(cmbTingkat);
-    formPanel.add(new JLabel("Format Peserta:"));
-    formPanel.add(cmbFormat);
-    formPanel.add(new JLabel("Tanggal Hadir (yyyy-mm-dd):"));
-    formPanel.add(txtTanggal);
-    
-    JButton btnTambah = new JButton("➕ Tambah");
-    JButton btnEdit = new JButton("✏️ Edit");
-    JButton btnHapus = new JButton("🗑️ Hapus");
-    
-    // PERBAIKAN DI SINI: Tambahkan btnTambah ke panel tombol
-    JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
-    buttonFormPanel.add(btnTambah);  // TAMBAHKAN INI
-    buttonFormPanel.add(btnEdit);
-    buttonFormPanel.add(btnHapus);
-    
-    // Baris terakhir form panel untuk tombol
-    formPanel.add(new JLabel());
-    formPanel.add(buttonFormPanel);
-    
-    // Tabel
-    String[] columns = {"ID", "Nama", "NIM", "Fakultas", "Prodi", "Tingkat", "Format", "Tanggal", "Status"};
-    pesertaTableModel = new DefaultTableModel(columns, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-    pesertaTable = new JTable(pesertaTableModel);
-    JScrollPane scrollPane = new JScrollPane(pesertaTable);
-    
-    // Refresh tabel
-    refreshPesertaTable();
-    
-    panel.add(formPanel, BorderLayout.NORTH);
-    panel.add(scrollPane, BorderLayout.CENTER);
-    
-    // Action listeners tetap sama
-    btnTambah.addActionListener(new ActionListener() {
-        public void actionPerformed(ActionEvent e) {
-            if (txtNama.getText().trim().isEmpty() || txtNim.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(DataTari.this, "Mohon lengkapi Nama dan NIM!");
-                return;
-            }
-            
-            try {
-                String id = "P" + String.format("%03d", dataPeserta.size() + 1);
-                LocalDate tanggal = LocalDate.parse(txtTanggal.getText());
-                Peserta peserta = new Peserta(id, txtNama.getText().trim(), txtNim.getText().trim(),
-                                             (String) cmbFakultas.getSelectedItem(),
-                                             (String) cmbProdi.getSelectedItem(),
-                                             (String) cmbTingkat.getSelectedItem(),
-                                             (String) cmbFormat.getSelectedItem(),
-                                             tanggal);
-                dataPeserta.add(peserta);
-                refreshPesertaTable();
-                
-                txtNama.setText("");
-                txtNim.setText("");
-                txtTanggal.setText(LocalDate.now().toString());
-                
-                saveData();
-                JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil ditambahkan!");
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(DataTari.this, 
-                    "Error: " + ex.getMessage() + "\nPastikan tanggal format yyyy-mm-dd");
-            }
-        }
-    });
-    
-    // ... (Action listeners untuk btnEdit dan btnHapus tetap sama)
-    
-    return panel;
-}
     
     private void showEditPesertaDialog(Peserta peserta, int tableRow) {
         JDialog editDialog = new JDialog(this, "Edit Peserta", true);
@@ -614,7 +630,6 @@ public class DataTari extends JFrame {
             }
         };
         editFakultas.addActionListener(fakultasListener);
-        
         
         String[] prodis = fakultasProdiMap.get(peserta.getFakultas());
         for (String prodi : prodis) {
@@ -661,7 +676,6 @@ public class DataTari extends JFrame {
         editDialog.add(buttonPanel, BorderLayout.SOUTH);
         editDialog.setLocationRelativeTo(this);
         
-        
         final Peserta finalPeserta = peserta;
         final int finalTableRow = tableRow;
         
@@ -681,7 +695,7 @@ public class DataTari extends JFrame {
                     
                     saveData();
                     editDialog.dispose();
-                    JOptionPane.showMessageDialog(AplikasiManajemenPelatihaDataTari.this, "✓ Data peserta berhasil diupdate!");
+                    JOptionPane.showMessageDialog(DataTari.this, "✓ Data peserta berhasil diupdate!");
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(editDialog, "Error: " + ex.getMessage());
                 }
@@ -753,7 +767,7 @@ public class DataTari extends JFrame {
         JButton btnEdit = new JButton("✏️ Edit");
         JButton btnHapus = new JButton("🗑️ Hapus");
         
-        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
+        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5));
         buttonFormPanel.add(btnTambah);
         buttonFormPanel.add(btnEdit);
         buttonFormPanel.add(btnHapus);
@@ -844,7 +858,6 @@ public class DataTari extends JFrame {
             }
         });
         
-        
         return panel;
     }
     
@@ -875,7 +888,6 @@ public class DataTari extends JFrame {
         };
         editFakultas.addActionListener(fakultasListener);
         
-       
         String[] prodis = fakultasProdiMap.get(mentor.getFakultas());
         for (String prodi : prodis) {
             editProdi.addItem(prodi);
@@ -917,7 +929,6 @@ public class DataTari extends JFrame {
                 finalMentor.setProdi((String) editProdi.getSelectedItem());
                 finalMentor.setTingkat((String) editTingkat.getSelectedItem());
                 
-                
                 refreshMentorTable();
                 
                 saveData();
@@ -943,7 +954,6 @@ public class DataTari extends JFrame {
             }
         }
     }
-    
     
     private JPanel createKonsumsiPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
@@ -971,7 +981,6 @@ public class DataTari extends JFrame {
         JLabel lblTotalBiaya = new JLabel("Rp 0");
         formPanel.add(lblTotalBiaya);
         
-        
         KeyAdapter calculator = new KeyAdapter() {
             public void keyReleased(KeyEvent e) {
                 try {
@@ -993,12 +1002,10 @@ public class DataTari extends JFrame {
         JButton btnEdit = new JButton("✏️ Edit");
         JButton btnHapus = new JButton("🗑️ Hapus");
         
-        
-        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
+        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5));
         buttonFormPanel.add(btnTambah);
         buttonFormPanel.add(btnEdit);
         buttonFormPanel.add(btnHapus);
-        
         
         formPanel.add(new JLabel());
         formPanel.add(buttonFormPanel);
@@ -1012,7 +1019,6 @@ public class DataTari extends JFrame {
         };
         konsumsiTable = new JTable(konsumsiTableModel);
         JScrollPane scrollPane = new JScrollPane(konsumsiTable);
-        
         
         refreshKonsumsiTable();
         
@@ -1101,8 +1107,6 @@ public class DataTari extends JFrame {
             }
         });
         
-       
-        
         return panel;
     }
     
@@ -1142,7 +1146,6 @@ public class DataTari extends JFrame {
         editDialog.add(buttonPanel, BorderLayout.SOUTH);
         editDialog.setLocationRelativeTo(this);
         
-      
         final Konsumsi finalKonsumsi = konsumsi;
         
         btnSimpanEdit.addActionListener(new ActionListener() {
@@ -1153,7 +1156,6 @@ public class DataTari extends JFrame {
                     finalKonsumsi.setJumlah(Integer.parseInt(editJumlah.getText()));
                     finalKonsumsi.setHargaSatuan(Double.parseDouble(editHargaSatuan.getText()));
                     finalKonsumsi.setTanggal(LocalDate.parse(editTanggal.getText()));
-                    
                     
                     refreshKonsumsiTable();
                     
@@ -1184,7 +1186,6 @@ public class DataTari extends JFrame {
         }
     }
     
-    
     private JPanel createPropertiPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -1208,7 +1209,6 @@ public class DataTari extends JFrame {
         JLabel lblTotalBiaya = new JLabel("Rp 0");
         formPanel.add(lblTotalBiaya);
         
-        
         KeyAdapter calculator = new KeyAdapter() {
             public void keyReleased(KeyEvent e) {
                 try {
@@ -1230,12 +1230,10 @@ public class DataTari extends JFrame {
         JButton btnEdit = new JButton("✏️ Edit");
         JButton btnHapus = new JButton("🗑️ Hapus");
         
-        
-        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
+        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5));
         buttonFormPanel.add(btnTambah);
         buttonFormPanel.add(btnEdit);
         buttonFormPanel.add(btnHapus);
-       
         
         formPanel.add(new JLabel());
         formPanel.add(buttonFormPanel);
@@ -1249,7 +1247,6 @@ public class DataTari extends JFrame {
         };
         propertiTable = new JTable(propertiTableModel);
         JScrollPane scrollPane = new JScrollPane(propertiTable);
-        
         
         refreshPropertiTable();
         
@@ -1335,8 +1332,6 @@ public class DataTari extends JFrame {
             }
         });
         
-        
-        
         return panel;
     }
     
@@ -1373,7 +1368,6 @@ public class DataTari extends JFrame {
         editDialog.add(buttonPanel, BorderLayout.SOUTH);
         editDialog.setLocationRelativeTo(this);
         
-        
         final Properti finalProperti = properti;
         
         btnSimpanEdit.addActionListener(new ActionListener() {
@@ -1383,7 +1377,6 @@ public class DataTari extends JFrame {
                     finalProperti.setJumlah(Integer.parseInt(editJumlah.getText()));
                     finalProperti.setKondisi((String) editKondisi.getSelectedItem());
                     finalProperti.setHargaSatuan(Double.parseDouble(editHargaSatuan.getText()));
-                    
                     
                     refreshPropertiTable();
                     
@@ -1414,11 +1407,9 @@ public class DataTari extends JFrame {
         }
     }
     
-    
     private JPanel createLaporanPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
         
         JPanel statsPanel = new JPanel(new GridLayout(2, 4, 10, 10));
         
@@ -1455,7 +1446,6 @@ public class DataTari extends JFrame {
             statsPanel.add(statPanels[i]);
         }
         
-        
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         JButton btnRefresh = new JButton("🔄 Refresh Laporan");
         JButton btnExport = new JButton("📄 Export Laporan");
@@ -1467,7 +1457,6 @@ public class DataTari extends JFrame {
         panel.add(buttonPanel, BorderLayout.SOUTH);
         
         updateLaporanHariIni(statLabels);
-        
         
         btnRefresh.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
