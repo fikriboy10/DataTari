@@ -1,0 +1,33 @@
+								TARI KOLOSAL JAIPONG GALUH RAHAYU
+			ACARA INI DISELENGGARAKAN DALAM RANGKA NGAMUMULE BUDAYA SUNDA DAN KOMITMEN KAMPUS UNIVERSITAS GALUH SEBAGAI KAMPUS KONSERVASI DAN BUDAYA
+			PESERTA YANG HADIR DALAM ACARA INI SEBANYAK 517 PESERTA TERDIRI DARI PELAJAR DAN MAHASISWA
+			PELAKSANAAN NYA PADA TANGGAL 28 OKTOBER 2025 BERTEMPAT DI ALUN ALUN CIAMIS
+			ACARA INI JUGA DIHADIRI LANGSUNG OLEH BUPATI CIAMIS H.HERDIAT SUNARYA
+			TEMA     
+
+			-PESERTA YANG AKTIF DARI AWAL LATIHAN SAMPAI HARI PELAKSANAAN
+			-DATA MENTOR
+			-DATA KONSUMSI
+			-DATA PROPERTI
+			-
+
+MEMBUAT APLIKASI SEDERHANA DENGAN BAHASA JAVA
+MENINGKUTI UJIAN UJIAN DALAM BAHASA INGGRIS
+DAFTAR HACKER RANK
+
+
+
+BIKIN PRODUK 
+
+revisi
+NAMA APLIKASI 
+-tanggal di PESERTA  -format peserta jadi 3(mahasiswa,sma,smp)
+-format rupiah	     -bagian jenis konsumsi itu dibagi 2 jenis(makanan dan minuman)
+-biaya PROPERTI      -kalau bisa mah data nya bisa disimpan jadi tiap close data nya ga hilang
+-bagian laporan
+
+revisi lagi
+MENU PESERTA
+(dibagian format peserta jika memilih sma atau smp beri pilihan kelas,misal sma kelas 12, smp kelas 9)
+MENU LAPORAN
+(tambahkan untuk cetak data tersebut ke pdf)
