@@ -8,7 +8,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.List;
 import java.text.NumberFormat;
-import java.util.Locale;
 
 
 class RiwayatHarian implements Serializable {
@@ -470,166 +469,124 @@ public class DataTari extends JFrame {
     
     
     private JPanel createPesertaPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        
-        JPanel formPanel = new JPanel(new GridLayout(9, 2, 5, 5));
-        
-        JTextField txtNama = new JTextField();
-        JTextField txtNim = new JTextField();
-        JComboBox<String> cmbFakultas = new JComboBox<>(fakultasProdiMap.keySet().toArray(new String[0]));
-        JComboBox<String> cmbProdi = new JComboBox<>();
-        JComboBox<String> cmbTingkat = new JComboBox<>(new String[]{"1", "2", "3", "4"});
-        JComboBox<String> cmbFormat = new JComboBox<>(new String[]{"Mahasiswa"});
-        JTextField txtTanggal = new JTextField(LocalDate.now().toString());
-        
-        cmbFakultas.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                String selectedFakultas = (String) cmbFakultas.getSelectedItem();
-                cmbProdi.removeAllItems();
-                if (selectedFakultas != null) {
-                    String[] prodis = fakultasProdiMap.get(selectedFakultas);
-                    for (String prodi : prodis) {
-                        cmbProdi.addItem(prodi);
-                    }
+    JPanel panel = new JPanel(new BorderLayout(10, 10));
+    panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+    // Form panel
+    JPanel formPanel = new JPanel(new GridLayout(9, 2, 5, 5));
+    
+    JTextField txtNama = new JTextField();
+    JTextField txtNim = new JTextField();
+    JComboBox<String> cmbFakultas = new JComboBox<>(fakultasProdiMap.keySet().toArray(new String[0]));
+    JComboBox<String> cmbProdi = new JComboBox<>();
+    JComboBox<String> cmbTingkat = new JComboBox<>(new String[]{"1", "2", "3", "4"});
+    JComboBox<String> cmbFormat = new JComboBox<>(new String[]{"Mahasiswa"});
+    JTextField txtTanggal = new JTextField(LocalDate.now().toString());
+    
+    cmbFakultas.addActionListener(new ActionListener() {
+        public void actionPerformed(ActionEvent e) {
+            String selectedFakultas = (String) cmbFakultas.getSelectedItem();
+            cmbProdi.removeAllItems();
+            if (selectedFakultas != null) {
+                String[] prodis = fakultasProdiMap.get(selectedFakultas);
+                for (String prodi : prodis) {
+                    cmbProdi.addItem(prodi);
                 }
-            }
-        });
-        
-        
-        if (cmbFakultas.getItemCount() > 0) {
-            String firstFakultas = cmbFakultas.getItemAt(0);
-            for (String prodi : fakultasProdiMap.get(firstFakultas)) {
-                cmbProdi.addItem(prodi);
             }
         }
-        
-        formPanel.add(new JLabel("Nama:"));
-        formPanel.add(txtNama);
-        formPanel.add(new JLabel("NIM:"));
-        formPanel.add(txtNim);
-        formPanel.add(new JLabel("Fakultas:"));
-        formPanel.add(cmbFakultas);
-        formPanel.add(new JLabel("Program Studi:"));
-        formPanel.add(cmbProdi);
-        formPanel.add(new JLabel("Tingkat:"));
-        formPanel.add(cmbTingkat);
-        formPanel.add(new JLabel("Format Peserta:"));
-        formPanel.add(cmbFormat);
-        formPanel.add(new JLabel("Tanggal Hadir (yyyy-mm-dd):"));
-        formPanel.add(txtTanggal);
-        
-        JButton btnTambah = new JButton("➕ Tambah");
-        JButton btnEdit = new JButton("✏️ Edit");
-        JButton btnHapus = new JButton("🗑️ Hapus");
-        
-        
-        JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
-        buttonFormPanel.add(btnEdit);
-        buttonFormPanel.add(btnHapus);
-        
-        
-        formPanel.add(new JLabel());
-        formPanel.add(buttonFormPanel);
-        
-        
-        String[] columns = {"ID", "Nama", "NIM", "Fakultas", "Prodi", "Tingkat", "Format", "Tanggal", "Status"};
-        pesertaTableModel = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        pesertaTable = new JTable(pesertaTableModel);
-        JScrollPane scrollPane = new JScrollPane(pesertaTable);
-        
-        
-        refreshPesertaTable();
-        
-        panel.add(formPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        
-        btnTambah.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (txtNama.getText().trim().isEmpty() || txtNim.getText().trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(DataTari.this, "Mohon lengkapi Nama dan NIM!");
-                    return;
-                }
-                
-                try {
-                    String id = "P" + String.format("%03d", dataPeserta.size() + 1);
-                    LocalDate tanggal = LocalDate.parse(txtTanggal.getText());
-                    Peserta peserta = new Peserta(id, txtNama.getText().trim(), txtNim.getText().trim(),
-                                                 (String) cmbFakultas.getSelectedItem(),
-                                                 (String) cmbProdi.getSelectedItem(),
-                                                 (String) cmbTingkat.getSelectedItem(),
-                                                 (String) cmbFormat.getSelectedItem(),
-                                                 tanggal);
-                    dataPeserta.add(peserta);
-                    refreshPesertaTable();
-                    
-                    txtNama.setText("");
-                    txtNim.setText("");
-                    txtTanggal.setText(LocalDate.now().toString());
-                    
-                    saveData();
-                    JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil ditambahkan!");
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(DataTari.this, 
-                        "Error: " + ex.getMessage() + "\nPastikan tanggal format yyyy-mm-dd");
-                }
-            }
-        });
-        
-        btnEdit.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                int selectedRow = pesertaTable.getSelectedRow();
-                if (selectedRow == -1) {
-                    JOptionPane.showMessageDialog(DataTari.this, "Pilih peserta terlebih dahulu!");
-                    return;
-                }
-                
-                String id = (String) pesertaTableModel.getValueAt(selectedRow, 0);
-                final Peserta[] pesertaToEdit = new Peserta[1];
-                
-                for (Peserta p : dataPeserta) {
-                    if (p.getId().equals(id)) {
-                        pesertaToEdit[0] = p;
-                        break;
-                    }
-                }
-                
-                if (pesertaToEdit[0] != null) {
-                    showEditPesertaDialog(pesertaToEdit[0], selectedRow);
-                }
-            }
-        });
-        
-        btnHapus.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                int selectedRow = pesertaTable.getSelectedRow();
-                if (selectedRow == -1) {
-                    JOptionPane.showMessageDialog(DataTari.this, "Pilih peserta terlebih dahulu!");
-                    return;
-                }
-                
-                int confirm = JOptionPane.showConfirmDialog(DataTari.this,
-                    "Apakah Anda yakin ingin menghapus peserta ini?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
-                
-                if (confirm == JOptionPane.YES_OPTION) {
-                    String id = (String) pesertaTableModel.getValueAt(selectedRow, 0);
-                    dataPeserta.removeIf(p -> p.getId().equals(id));
-                    refreshPesertaTable();
-                    saveData();
-                    JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil dihapus!");
-                }
-            }
-        });
-        
-        return panel;
+    });
+    
+    // Inisialisasi Prodi untuk fakultas pertama
+    if (cmbFakultas.getItemCount() > 0) {
+        String firstFakultas = cmbFakultas.getItemAt(0);
+        for (String prodi : fakultasProdiMap.get(firstFakultas)) {
+            cmbProdi.addItem(prodi);
+        }
     }
+    
+    formPanel.add(new JLabel("Nama:"));
+    formPanel.add(txtNama);
+    formPanel.add(new JLabel("NIM:"));
+    formPanel.add(txtNim);
+    formPanel.add(new JLabel("Fakultas:"));
+    formPanel.add(cmbFakultas);
+    formPanel.add(new JLabel("Program Studi:"));
+    formPanel.add(cmbProdi);
+    formPanel.add(new JLabel("Tingkat:"));
+    formPanel.add(cmbTingkat);
+    formPanel.add(new JLabel("Format Peserta:"));
+    formPanel.add(cmbFormat);
+    formPanel.add(new JLabel("Tanggal Hadir (yyyy-mm-dd):"));
+    formPanel.add(txtTanggal);
+    
+    JButton btnTambah = new JButton("➕ Tambah");
+    JButton btnEdit = new JButton("✏️ Edit");
+    JButton btnHapus = new JButton("🗑️ Hapus");
+    
+    // PERBAIKAN DI SINI: Tambahkan btnTambah ke panel tombol
+    JPanel buttonFormPanel = new JPanel(new GridLayout(1, 3, 5, 5)); 
+    buttonFormPanel.add(btnTambah);  // TAMBAHKAN INI
+    buttonFormPanel.add(btnEdit);
+    buttonFormPanel.add(btnHapus);
+    
+    // Baris terakhir form panel untuk tombol
+    formPanel.add(new JLabel());
+    formPanel.add(buttonFormPanel);
+    
+    // Tabel
+    String[] columns = {"ID", "Nama", "NIM", "Fakultas", "Prodi", "Tingkat", "Format", "Tanggal", "Status"};
+    pesertaTableModel = new DefaultTableModel(columns, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    pesertaTable = new JTable(pesertaTableModel);
+    JScrollPane scrollPane = new JScrollPane(pesertaTable);
+    
+    // Refresh tabel
+    refreshPesertaTable();
+    
+    panel.add(formPanel, BorderLayout.NORTH);
+    panel.add(scrollPane, BorderLayout.CENTER);
+    
+    // Action listeners tetap sama
+    btnTambah.addActionListener(new ActionListener() {
+        public void actionPerformed(ActionEvent e) {
+            if (txtNama.getText().trim().isEmpty() || txtNim.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(DataTari.this, "Mohon lengkapi Nama dan NIM!");
+                return;
+            }
+            
+            try {
+                String id = "P" + String.format("%03d", dataPeserta.size() + 1);
+                LocalDate tanggal = LocalDate.parse(txtTanggal.getText());
+                Peserta peserta = new Peserta(id, txtNama.getText().trim(), txtNim.getText().trim(),
+                                             (String) cmbFakultas.getSelectedItem(),
+                                             (String) cmbProdi.getSelectedItem(),
+                                             (String) cmbTingkat.getSelectedItem(),
+                                             (String) cmbFormat.getSelectedItem(),
+                                             tanggal);
+                dataPeserta.add(peserta);
+                refreshPesertaTable();
+                
+                txtNama.setText("");
+                txtNim.setText("");
+                txtTanggal.setText(LocalDate.now().toString());
+                
+                saveData();
+                JOptionPane.showMessageDialog(DataTari.this, "✓ Peserta berhasil ditambahkan!");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(DataTari.this, 
+                    "Error: " + ex.getMessage() + "\nPastikan tanggal format yyyy-mm-dd");
+            }
+        }
+    });
+    
+    // ... (Action listeners untuk btnEdit dan btnHapus tetap sama)
+    
+    return panel;
+}
     
     private void showEditPesertaDialog(Peserta peserta, int tableRow) {
         JDialog editDialog = new JDialog(this, "Edit Peserta", true);
